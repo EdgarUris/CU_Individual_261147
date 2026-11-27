@@ -4,19 +4,112 @@
  */
 package vistas;
 
+import controlador.ControladorConfiguracion;
+import entidades.Color;
+import interfaces.IObservador;
+import java.util.List;
+import javax.swing.JButton;
+import modelos.ColoresJuego;
+
 /**
+ * Vista de configuracion de colores. Implementa IObservador: cada vez que
+ * ColoresJuego cambia, actualizar() redibuja la paleta del juego.
  *
  * @author Edgar Urias
  */
-public class frmConfigColores extends javax.swing.JFrame {
+public class frmConfigColores extends javax.swing.JFrame implements IObservador {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(frmConfigColores.class.getName());
+
+    private ControladorConfiguracion controlador;
+    private int posicionSeleccionada;
 
     /**
      * Creates new form frmConfigColores
      */
     public frmConfigColores() {
+        this(null);
+    }
+
+    public frmConfigColores(ControladorConfiguracion controlador) {
+        this.controlador = controlador;
         initComponents();
+
+        pnlCatalogoColores.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 8, 8));
+        pnlColoresJuego.setLayout(new java.awt.GridLayout(0, 1, 8, 8));
+
+        if (controlador != null) {
+            controlador.agregarObservador(this);
+            cargarCatalogoColores(controlador.obtenerCatalogoColores());
+            mostrarColoresJuego(controlador.getColoresJuego());
+        }
+    }
+
+    //cargar los 16 colores del CatalogoJuego
+    public void cargarCatalogoColores(List<Color> colores) {
+        pnlCatalogoColores.removeAll();
+        if (colores != null) {
+            for (Color color : colores) {
+                javax.swing.JButton btn = crearBotonColor(color);
+                btn.addActionListener(evt -> cambiaColores(posicionSeleccionada, color));
+                pnlCatalogoColores.add(btn);
+            }
+        }
+        pnlCatalogoColores.revalidate();
+        pnlCatalogoColores.repaint();
+    }
+
+    //los 4 colores del juego
+    public void mostrarColoresJuego(ColoresJuego coloresJuego) {
+        pnlColoresJuego.removeAll();
+        if (coloresJuego != null) {
+            List<Color> colores = coloresJuego.getColores();
+            for (int i = 0; i < colores.size(); i++) {
+                Color color = colores.get(i);
+                final int pos = i;
+                javax.swing.JButton btn = crearBotonColor(color);
+                btn.setText("Posicion " + (i + 1) + "   #" + color.getCodHex());
+                btn.setBorder(javax.swing.BorderFactory.createLineBorder(
+                        java.awt.Color.WHITE, pos == posicionSeleccionada ? 3 : 1));
+                btn.addActionListener(evt -> {
+                    posicionSeleccionada = pos;
+                    mostrarColoresJuego(coloresJuego);
+                });
+                pnlColoresJuego.add(btn);
+            }
+        }
+        pnlColoresJuego.revalidate();
+        pnlColoresJuego.repaint();
+    }
+
+    public void cambiaColores(int id, Color nuevoColor) {
+        if (controlador != null) {
+            controlador.cambiarColores(id, nuevoColor);
+        }
+    }
+
+    public void mostrarMensaje(String mensaje) {
+        javax.swing.JOptionPane.showMessageDialog(this, mensaje);
+    }
+
+    @Override
+    public void actualizar() {
+        if (controlador != null) {
+            mostrarColoresJuego(controlador.getColoresJuego());
+        }
+    }
+
+    private JButton crearBotonColor(Color color) {
+        int valor = Integer.parseInt(color.getCodHex(), 16);
+        javax.swing.JButton btn = new javax.swing.JButton("  " + color.getIdColor() + "  ");
+        btn.setBackground(new java.awt.Color(valor));
+        btn.setForeground(java.awt.Color.WHITE);
+        btn.setOpaque(true);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setPreferredSize(new java.awt.Dimension(30, 30));
+        btn.setToolTipText("Color " + color.getIdColor() + "  #" + color.getCodHex());
+        return btn;
     }
 
     /**
@@ -108,7 +201,7 @@ public class frmConfigColores extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new frmConfigColores().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new ControladorConfiguracion().abrirConfigColores());
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

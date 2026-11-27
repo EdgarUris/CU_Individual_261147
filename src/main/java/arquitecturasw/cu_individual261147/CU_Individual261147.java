@@ -4,6 +4,9 @@
 
 package arquitecturasw.cu_individual261147;
 
+import controlador.ControladorConfiguracion;
+import javax.swing.SwingUtilities;
+
 /**
  *
  * @author Edgar Urias
@@ -11,6 +14,6 @@ package arquitecturasw.cu_individual261147;
 public class CU_Individual261147 {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        SwingUtilities.invokeLater(() -> new ControladorConfiguracion().abrirConfigJugador());
     }
 }

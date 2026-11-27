@@ -1,16 +1,128 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package controlador;
 
+import entidades.Avatar;
+import entidades.Color;
+import interfaces.IObservador;
+import java.util.List;
+import modelos.ColoresJuego;
+import modelos.PerfilJugador;
+import vistas.frmCatalogoAvatares;
+import vistas.frmConfigColores;
+import vistas.frmConfiguracionDatosJugador;
+
 /**
- *
+ * 
  * @author Edgar Urias
  */
 public class ControladorConfiguracion {
-    
-    
-    
-    
+
+    private final FachadaConfiguracion fachada;
+    private int idAvataSeleccionado;
+
+    private frmConfiguracionDatosJugador vistaJugador;
+    private frmConfigColores vistaColores;
+    private frmCatalogoAvatares vistaCatalogo;
+
+    public ControladorConfiguracion() {
+        this(new FachadaConfiguracion());
+    }
+
+    public ControladorConfiguracion(FachadaConfiguracion fachada) {
+        this.fachada = fachada;
+        Avatar actual = fachada.obtenerAvatarPerfil();
+        this.idAvataSeleccionado = actual == null ? 0 : actual.getIdAvatar();
+    }
+
+    public FachadaConfiguracion getFachada() {
+        return fachada;
+    }
+
+    public void agregarObservador(IObservador observador) {
+        fachada.obtenerPerfilJugador().agregarObservador(observador);
+        fachada.obtenerColoresJuego().agregarObservador(observador);
+    }
+
+    public void eliminarObservador(IObservador observador) {
+        fachada.obtenerPerfilJugador().eliminarObservador(observador);
+        fachada.obtenerColoresJuego().eliminarObservador(observador);
+    }
+
+    public void verCatalogoAvatares() {
+        if (vistaCatalogo == null) {
+            vistaCatalogo = new frmCatalogoAvatares(this);
+        }
+        vistaCatalogo.setVisible(true);
+    }
+
+    //persistir paleta
+    public void guardarColoresJuego() {
+        fachada.obtenerColoresJuego().notificarObservadores();
+    }
+
+    public void abrirConfigJugador() {
+        if (vistaJugador == null) {
+            vistaJugador = new frmConfiguracionDatosJugador(this);
+        }
+        vistaJugador.setVisible(true);
+    }
+
+    public void abrirConfigColores() {
+        if (vistaColores == null) {
+            vistaColores = new frmConfigColores(this);
+        }
+        vistaColores.setVisible(true);
+    }
+
+    public void seleccionarAvatar(int idAvatar) {
+        this.idAvataSeleccionado = idAvatar;
+        fachada.setAvatar(idAvatar); // el modelo notifica a los observadores
+    }
+
+    public void cambiarColores(int id, Color nuevoColor) {
+        fachada.obtenerColoresJuego().cambiarColor(id, nuevoColor);
+    }
+
+    public List<Avatar> obtenerCatalogoAvatares() {
+        return fachada.obtenerAvatares();
+    }
+
+    public List<Color> obtenerCatalogoColores() {
+        return fachada.obtenerPaletaColores();
+    }
+
+    public Avatar obtenerAvatar() {
+        return fachada.obtenerAvatarPerfil();
+    }
+
+    public void actualizarImagen(Avatar a) {
+        if (a == null) {
+            return;
+        }
+        this.idAvataSeleccionado = a.getIdAvatar();
+        fachada.setAvatar(a);
+    }
+
+    public boolean guardarPerfil(String usuario, int idAvatar) {
+        boolean usuarioValido = fachada.setUsername(usuario);
+        boolean avatarValido = fachada.setAvatar(idAvatar);
+        if (avatarValido) {
+            this.idAvataSeleccionado = idAvatar;
+        }
+        return usuarioValido && avatarValido;
+    }
+
+    public PerfilJugador getPerfil() {
+        return fachada.obtenerPerfilJugador();
+    }
+
+    public ColoresJuego getColoresJuego() {
+        return fachada.obtenerColoresJuego();
+    }
+
+    public int getIdAvataSeleccionado() {
+        return idAvataSeleccionado;
+    }
 }

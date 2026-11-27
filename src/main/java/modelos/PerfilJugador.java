@@ -1,75 +1,79 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package modelos;
 
 import entidades.Avatar;
 import entidades.CatalogoAvatares;
-import interfaces.IModeloConfiguracion;
-import interfaces.IObservador;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * modelo del perfil del jugador es un sujetoObservado, cada cambio
+ * notifica a las vistas suscritas
  *
  * @author Edgar Urias
  */
-public class PerfilJugador implements IModeloConfiguracion {
-    
-    private CatalogoAvatares avatares;
+public class PerfilJugador extends SujetoObservado {
+
+    private final CatalogoAvatares avatares;
     private Avatar avatar;
     private String username;
 
     public PerfilJugador() {
-        this.avatar = avatares.obtenerAvatar(1);
+        this(new CatalogoAvatares());
+    }
+
+    public PerfilJugador(CatalogoAvatares avatares) {
+        this.avatares = avatares;
+        this.avatar = this.avatares.obtenerAvatarPorId(1);
         this.username = "";
     }
-    
-    public boolean setNombre(String nombre){
-        //nombre de usuario con max 16 caracteres, letras, numeros y _ 
-        Pattern patNombre = Pattern.compile("^[a-zA-Z][a-zA-Z0-9_]{2,15}$");
-        Matcher m = patNombre.matcher(nombre);
-        if(m.matches()){
-            this.username = nombre;
-            return true;
-        }
-        else{
+
+    /**
+     * username maximo 16 caracteres, empieza con letra y solo
+     * admite letras, numeros y guion bajo
+     */
+    public boolean setUsername(String nombre) {
+        if (nombre == null) {
             return false;
         }
+        Pattern patNombre = Pattern.compile("^[a-zA-Z][a-zA-Z0-9_]{2,15}$");
+        Matcher m = patNombre.matcher(nombre);
+        if (!m.matches()) {
+            return false;
+        }
+        this.username = nombre;
+        notificarObservadores();
+        return true;
     }
+
     
-    public boolean setAvatar(Avatar nuevo){
-        if(this.avatar.getIdAvatar() == nuevo.getIdAvatar()){
+    public boolean setNombre(String nombre) {
+        return setUsername(nombre);
+    }
+
+    public boolean setAvatar(Avatar nuevo) {
+        if (nuevo == null) {
+            return false;
+        }
+        if (this.avatar != null && this.avatar.getIdAvatar() == nuevo.getIdAvatar()) {
             return false;
         }
         this.avatar = nuevo;
+        notificarObservadores();
         return true;
     }
-    
-    public boolean setAvatar(int idAvatar){
-        try{
-            Avatar nuevo = avatares.obtenerAvatar(idAvatar);
-            this.avatar = nuevo;
-        }catch(IndexOutOfBoundsException e){
-            return false;
-        }
-        return true;
-    }
-    
 
-    @Override
-    public void notificarObservadores() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public boolean setAvatar(int idAvatar) {
+        return setAvatar(avatares.obtenerAvatarPorId(idAvatar));
     }
 
-    @Override
-    public void insertarObservador(IObservador observador) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public String getUsername() {
+        return username;
     }
 
-    @Override
-    public void eliminarObservador(IObservador observador) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public Avatar getAvatar() {
+        return avatar;
     }
 }

@@ -4,19 +4,137 @@
  */
 package vistas;
 
+import controlador.ControladorConfiguracion;
+import entidades.Avatar;
+import entidades.Color;
+import interfaces.IObservador;
+import modelos.ColoresJuego;
+import modelos.PerfilJugador;
+
 /**
+ * Vista de datos del jugador. Implementa IObservador: se actualiza cuando el
+ * perfil o la paleta de colores cambian.
  *
- * @author HP
+ * @author Edgar Urias
  */
-public class frmConfiguracionDatosJugador extends javax.swing.JFrame {
+public class frmConfiguracionDatosJugador extends javax.swing.JFrame implements IObservador {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(frmConfiguracionDatosJugador.class.getName());
+
+    public Avatar AvatarElegido;
+    private ControladorConfiguracion controlador;
+    private javax.swing.JTextField txtUsername;
+    private javax.swing.JLabel lblAvatar;
+    private javax.swing.JPanel pnlVistaPreviaColores;
+    private javax.swing.JLabel lblMensaje;
 
     /**
      * Creates new form frmConfiguracionDatosJugador
      */
     public frmConfiguracionDatosJugador() {
+        this(null);
+    }
+
+    public frmConfiguracionDatosJugador(ControladorConfiguracion controlador) {
+        this.controlador = controlador;
         initComponents();
+        construirInterfaz();
+
+        if (controlador != null) {
+            controlador.agregarObservador(this);
+            actualizarPerfil(controlador.getPerfil());
+            cargarColores(controlador.getColoresJuego());
+        }
+    }
+
+    /** Controles agregados por codigo; se pueden trasladar al editor de forms. */
+    private void construirInterfaz() {
+        getContentPane().setLayout(new java.awt.BorderLayout());
+        javax.swing.JPanel principal = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        java.awt.GridBagConstraints gbc = new java.awt.GridBagConstraints();
+        gbc.insets = new java.awt.Insets(8, 8, 8, 8);
+        gbc.anchor = java.awt.GridBagConstraints.WEST;
+
+        txtUsername = new javax.swing.JTextField(16);
+        javax.swing.JButton btnGuardar = new javax.swing.JButton("Guardar perfil");
+        javax.swing.JButton btnElegir = new javax.swing.JButton("Elegir avatar");
+        lblAvatar = new javax.swing.JLabel("Avatar: -");
+        pnlVistaPreviaColores = new javax.swing.JPanel(new java.awt.GridLayout(1, 4, 4, 4));
+        lblMensaje = new javax.swing.JLabel(" ");
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        principal.add(new javax.swing.JLabel("Nombre de usuario:"), gbc);
+        gbc.gridx = 1;
+        principal.add(txtUsername, gbc);
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        principal.add(btnGuardar, gbc);
+        gbc.gridx = 1;
+        principal.add(btnElegir, gbc);
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.gridwidth = 2;
+        principal.add(lblAvatar, gbc);
+        gbc.gridy = 3;
+        principal.add(pnlVistaPreviaColores, gbc);
+        gbc.gridy = 4;
+        principal.add(lblMensaje, gbc);
+
+        getContentPane().add(principal, java.awt.BorderLayout.CENTER);
+        btnGuardar.addActionListener(evt -> guardarPerfil());
+        btnElegir.addActionListener(evt -> elegirAvatar());
+    }
+
+    public void guardarPerfil() {
+        if (controlador == null) {
+            return;
+        }
+        if (controlador.guardarPerfil(txtUsername.getText(), controlador.getIdAvataSeleccionado())) {
+            mostrarMensaje("Perfil guardado correctamente.");
+        } else {
+            mostrarMensaje("Datos invalidos: de 3 a 16 caracteres, empieza con letra y solo letras, numeros o _.");
+        }
+    }
+
+    public void elegirAvatar() {
+        if (controlador != null) {
+            controlador.verCatalogoAvatares();
+        }
+    }
+
+    public void mostrarMensaje(String mensaje) {
+        lblMensaje.setText(mensaje);
+    }
+
+    public void actualizarPerfil(PerfilJugador perfil) {
+        if (perfil == null) {
+            return;
+        }
+        txtUsername.setText(perfil.getUsername());
+        AvatarElegido = perfil.getAvatar();
+        lblAvatar.setText("Avatar: " + (AvatarElegido == null ? "-" : AvatarElegido.getNombreAvatar()));
+    }
+
+    public void cargarColores(ColoresJuego coloresJuego) {
+        pnlVistaPreviaColores.removeAll();
+        if (coloresJuego != null) {
+            for (Color color : coloresJuego.getColores()) {
+                javax.swing.JPanel celda = new javax.swing.JPanel();
+                celda.setBackground(new java.awt.Color(Integer.parseInt(color.getCodHex(), 16)));
+                pnlVistaPreviaColores.add(celda);
+            }
+        }
+        pnlVistaPreviaColores.revalidate();
+        pnlVistaPreviaColores.repaint();
+    }
+
+    @Override
+    public void actualizar() {
+        if (controlador != null) {
+            actualizarPerfil(controlador.getPerfil());
+            cargarColores(controlador.getColoresJuego());
+        }
     }
 
     /**
@@ -66,7 +184,7 @@ public class frmConfiguracionDatosJugador extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new frmConfiguracionDatosJugador().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new ControladorConfiguracion().abrirConfigJugador());
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

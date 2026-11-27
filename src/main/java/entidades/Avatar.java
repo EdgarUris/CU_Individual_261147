@@ -34,6 +34,12 @@ public class Avatar {
     public void setUrlAvatar(String urlAvatar) {
         this.urlAvatar = urlAvatar;
     }
-    
-    
+
+    public String getNombreAvatar() {
+        return nombreAvatar;
+    }
+
+    public void setNombreAvatar(String nombreAvatar) {
+        this.nombreAvatar = nombreAvatar;
+    }
 }

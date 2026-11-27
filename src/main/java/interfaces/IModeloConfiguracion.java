@@ -1,15 +1,17 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
  */
 package interfaces;
 
 /**
+ * para los modelos ya que son modelos pero tambien son observados y tienen
+ * esos metodos para los que los observan
  *
  * @author Edgar Urias
  */
-public interface IModeloConfiguracion {
-    void notificarObservadores();
-    void insertarObservador(IObservador observador);
-    void eliminarObservador(IObservador observador);
+public interface IModeloConfiguracion extends ISujetoObservado {
+    
+    default void insertarObservador(IObservador observador) {
+        agregarObservador(observador);
+    }
 }

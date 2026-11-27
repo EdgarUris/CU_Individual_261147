@@ -4,19 +4,127 @@
  */
 package vistas;
 
+import controlador.ControladorConfiguracion;
+import entidades.Avatar;
+import interfaces.IObservador;
+import java.net.URL;
+import java.util.List;
+import javax.swing.ImageIcon;
+import javax.swing.SwingConstants;
+
 /**
+ * Vista del catalogo de avatares. Implementa IObservador: cuando el perfil
+ * cambia de avatar, actualizar() refresca la imagen mostrada.
  *
  * @author Edgar Urias
  */
-public class frmCatalogoAvatares extends javax.swing.JFrame {
+public class frmCatalogoAvatares extends javax.swing.JFrame implements IObservador {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(frmCatalogoAvatares.class.getName());
+
+    private final javax.swing.JLabel lblImagen = new javax.swing.JLabel();
+    private ControladorConfiguracion controlador;
+    private List<Avatar> avatares;
+    private int indiceActual;
 
     /**
      * Creates new form frmCatalogoAvatares
      */
     public frmCatalogoAvatares() {
+        this(null);
+    }
+
+    public frmCatalogoAvatares(ControladorConfiguracion controlador) {
+        this.controlador = controlador;
         initComponents();
+
+        lblImagen.setHorizontalAlignment(SwingConstants.CENTER);
+        jPanel1.setLayout(new java.awt.BorderLayout());
+        jPanel1.add(lblImagen, java.awt.BorderLayout.CENTER);
+        btnSeleccionarAvatar.addActionListener(evt -> {
+            if (avatares != null && !avatares.isEmpty()) {
+                seleccionarAvatar(avatares.get(indiceActual));
+            }
+        });
+
+        if (controlador != null) {
+            controlador.agregarObservador(this);
+            mostrarAvatares(controlador.obtenerCatalogoAvatares());
+            cargarAvatar(controlador.obtenerAvatar());
+        }
+    }
+
+    /* ---------- Metodos del UML ---------- */
+
+    public void mostrarAvatares(List<Avatar> avatares) {
+        this.avatares = avatares;
+        this.indiceActual = 0;
+        if (this.avatares != null && !this.avatares.isEmpty()) {
+            mostrarAvatar(this.avatares.get(0));
+        }
+    }
+
+    public void seleccionarAvatar(Avatar avatar) {
+        if (controlador == null || avatar == null) {
+            return;
+        }
+        controlador.actualizarImagen(avatar); // notifica a todos los observadores
+        mostrarMensaje("Avatar seleccionado: " + avatar.getNombreAvatar());
+    }
+
+    public void mostrarMensaje(String mensaje) {
+        javax.swing.JOptionPane.showMessageDialog(this, mensaje);
+    }
+
+    public void cambiarAvatar(int id) {
+        if (avatares == null) {
+            return;
+        }
+        for (int i = 0; i < avatares.size(); i++) {
+            if (avatares.get(i).getIdAvatar() == id) {
+                this.indiceActual = i;
+                mostrarAvatar(avatares.get(i));
+                return;
+            }
+        }
+    }
+
+    @Override
+    public void actualizar() {
+        if (controlador != null) {
+            cargarAvatar(controlador.obtenerAvatar());
+        }
+    }
+
+    /* ---------- Auxiliares ---------- */
+
+    private void cargarAvatar(Avatar avatar) {
+        if (avatar == null) {
+            return;
+        }
+        if (avatares != null) {
+            for (int i = 0; i < avatares.size(); i++) {
+                if (avatares.get(i).getIdAvatar() == avatar.getIdAvatar()) {
+                    this.indiceActual = i;
+                    break;
+                }
+            }
+        }
+        mostrarAvatar(avatar);
+    }
+
+    private void mostrarAvatar(Avatar avatar) {
+        jLabel1.setText(avatar.getNombreAvatar() == null ? "" : avatar.getNombreAvatar());
+        lblImagen.setIcon(null);
+        lblImagen.setText("");
+        try {
+            URL url = java.net.URI.create(avatar.getUrlAvatar()).toURL();
+            lblImagen.setIcon(new ImageIcon(url));
+        } catch (Exception e) {
+            lblImagen.setText("Sin imagen");
+        }
+        jPanel1.revalidate();
+        jPanel1.repaint();
     }
 
     /**
@@ -104,11 +212,19 @@ public class frmCatalogoAvatares extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnAnteriorAvatarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnteriorAvatarActionPerformed
-        // TODO add your handling code here:
+        if (avatares == null || avatares.isEmpty()) {
+            return;
+        }
+        indiceActual = (indiceActual - 1 + avatares.size()) % avatares.size();
+        mostrarAvatar(avatares.get(indiceActual));
     }//GEN-LAST:event_btnAnteriorAvatarActionPerformed
 
     private void btnSiguienteAvatarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSiguienteAvatarActionPerformed
-        // TODO add your handling code here:
+        if (avatares == null || avatares.isEmpty()) {
+            return;
+        }
+        indiceActual = (indiceActual + 1) % avatares.size();
+        mostrarAvatar(avatares.get(indiceActual));
     }//GEN-LAST:event_btnSiguienteAvatarActionPerformed
 
     /**
@@ -133,7 +249,7 @@ public class frmCatalogoAvatares extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new frmCatalogoAvatares().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new ControladorConfiguracion().verCatalogoAvatares());
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

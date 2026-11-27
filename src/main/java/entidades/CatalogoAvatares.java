@@ -14,8 +14,20 @@ public class CatalogoAvatares {
     private List<Avatar> avatares;
 
     public CatalogoAvatares(){
-        //crear avatares
+        Avatar basico = new Avatar(1, String.valueOf(getClass().getResource("/images/sinAvatar.png")), "Por defecto");
+        Avatar gato = new Avatar(2, String.valueOf(getClass().getResource("/images/gato_burlon.png")), "Gato lengua");
+        
+        avatares.add(basico);
+        avatares.add(gato);
         //agregar avatares
+    }
+    
+    public Avatar obtenerAvatar(int idAvatar){
+        return avatares.get(idAvatar-1);
+    }
+    
+    public List<Avatar> obtenerAvatares(){
+        return this.avatares;
     }
     
     

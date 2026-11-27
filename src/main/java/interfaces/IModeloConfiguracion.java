@@ -10,6 +10,6 @@ package interfaces;
  */
 public interface IModeloConfiguracion {
     void notificarObservadores();
-    void insertarObservador();
-    void eliminarObservador();
+    void insertarObservador(IObservador observador);
+    void eliminarObservador(IObservador observador);
 }

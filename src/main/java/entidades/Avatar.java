@@ -11,10 +11,12 @@ package entidades;
 public class Avatar {
     private int idAvatar;
     private String urlAvatar;
+    private String nombreAvatar;
 
-    public Avatar(int idAvatar, String urlAvatar) {
+    public Avatar(int idAvatar, String urlAvatar, String nombreAvatar) {
         this.idAvatar = idAvatar;
         this.urlAvatar = urlAvatar;
+        this.nombreAvatar = nombreAvatar;
     }
 
     public int getIdAvatar() {

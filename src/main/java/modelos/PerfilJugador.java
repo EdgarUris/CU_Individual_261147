@@ -38,11 +38,14 @@ public class PerfilJugador extends SujetoObservado {
         if (nombre == null) {
             return false;
         }
-        Pattern patNombre = Pattern.compile("^[a-zA-Z][a-zA-Z0-9_]{2,15}$");
+        
+        Pattern patNombre = Pattern.compile("^[a-zA-Z0-9]{3,15}$");
         Matcher m = patNombre.matcher(nombre);
         if (!m.matches()) {
+            System.out.println("Nombre malo");
             return false;
         }
+        
         this.username = nombre;
         notificarObservadores();
         return true;
@@ -61,6 +64,7 @@ public class PerfilJugador extends SujetoObservado {
             return false;
         }
         this.avatar = nuevo;
+        //aqui notifican a los observers
         notificarObservadores();
         return true;
     }

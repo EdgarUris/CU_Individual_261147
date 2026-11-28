@@ -1,6 +1,5 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package vistas;
 
@@ -8,25 +7,42 @@ import controlador.ControladorConfiguracion;
 import entidades.Avatar;
 import entidades.Color;
 import interfaces.IObservador;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import modelos.ColoresJuego;
 import modelos.PerfilJugador;
 
 /**
- * Vista de datos del jugador. Implementa IObservador: se actualiza cuando el
- * perfil o la paleta de colores cambian.
+ * 
  *
  * @author Edgar Urias
  */
 public class frmConfiguracionDatosJugador extends javax.swing.JFrame implements IObservador {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(frmConfiguracionDatosJugador.class.getName());
 
     public Avatar AvatarElegido;
     private ControladorConfiguracion controlador;
     private javax.swing.JTextField txtUsername;
-    private javax.swing.JLabel lblAvatar;
-    private javax.swing.JPanel pnlVistaPreviaColores;
+    private javax.swing.JLabel lblAvatarImagen;
+    private javax.swing.JPanel pnlColoresJuego;
     private javax.swing.JLabel lblMensaje;
+    private javax.swing.JButton btnCambiarColores;
 
     /**
      * Creates new form frmConfiguracionDatosJugador
@@ -45,55 +61,139 @@ public class frmConfiguracionDatosJugador extends javax.swing.JFrame implements 
             actualizarPerfil(controlador.getPerfil());
             cargarColores(controlador.getColoresJuego());
         }
+
+        setSize(900, 600);
+        setLocationRelativeTo(null);
     }
 
-    /** Controles agregados por codigo; se pueden trasladar al editor de forms. */
+    /** Interfaz del storyboard, agregada por codigo para no tocar el .form. */
     private void construirInterfaz() {
-        getContentPane().setLayout(new java.awt.BorderLayout());
-        javax.swing.JPanel principal = new javax.swing.JPanel(new java.awt.GridBagLayout());
-        java.awt.GridBagConstraints gbc = new java.awt.GridBagConstraints();
-        gbc.insets = new java.awt.Insets(8, 8, 8, 8);
-        gbc.anchor = java.awt.GridBagConstraints.WEST;
+        java.awt.Container raiz = getContentPane();
+        raiz.removeAll();
+        raiz.setLayout(new BorderLayout());
 
-        txtUsername = new javax.swing.JTextField(16);
-        javax.swing.JButton btnGuardar = new javax.swing.JButton("Guardar perfil");
-        javax.swing.JButton btnElegir = new javax.swing.JButton("Elegir avatar");
-        lblAvatar = new javax.swing.JLabel("Avatar: -");
-        pnlVistaPreviaColores = new javax.swing.JPanel(new java.awt.GridLayout(1, 4, 4, 4));
-        lblMensaje = new javax.swing.JLabel(" ");
+        JPanel fondo = EstiloInterfaz.panelConFondo();
+        raiz.add(fondo, BorderLayout.CENTER);
 
+        JPanel cabecera = new JPanel(new BorderLayout());
+        cabecera.setBackground(EstiloInterfaz.AZUL);
+        cabecera.setPreferredSize(new Dimension(0, 100));
+        JLabel titulo = EstiloInterfaz.titulo("Perfil y configuración", 42);
+        titulo.setBorder(BorderFactory.createEmptyBorder(0, 28, 0, 0));
+        cabecera.add(titulo, BorderLayout.CENTER);
+        fondo.add(cabecera, BorderLayout.NORTH);
+
+        JPanel contenido = new JPanel(new GridBagLayout());
+        contenido.setOpaque(false);
+        contenido.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.anchor = GridBagConstraints.NORTHWEST;
         gbc.gridx = 0;
         gbc.gridy = 0;
-        principal.add(new javax.swing.JLabel("Nombre de usuario:"), gbc);
+        contenido.add(crearPanelPerfil(), gbc);
         gbc.gridx = 1;
-        principal.add(txtUsername, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        principal.add(btnGuardar, gbc);
-        gbc.gridx = 1;
-        principal.add(btnElegir, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 2;
-        gbc.gridwidth = 2;
-        principal.add(lblAvatar, gbc);
-        gbc.gridy = 3;
-        principal.add(pnlVistaPreviaColores, gbc);
-        gbc.gridy = 4;
-        principal.add(lblMensaje, gbc);
-
-        getContentPane().add(principal, java.awt.BorderLayout.CENTER);
-        btnGuardar.addActionListener(evt -> guardarPerfil());
-        btnElegir.addActionListener(evt -> elegirAvatar());
+        gbc.insets = new Insets(0, 40, 0, 0);
+        contenido.add(crearPanelColores(), gbc);
+        fondo.add(contenido, BorderLayout.CENTER);
     }
+
+    //crear el panel con el avatar y username
+    private JPanel crearPanelPerfil() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setOpaque(false);
+        panel.setPreferredSize(new Dimension(300, 420));
+
+        lblAvatarImagen = new JLabel();
+        lblAvatarImagen.setHorizontalAlignment(SwingConstants.CENTER);
+        lblAvatarImagen.setOpaque(true);
+        lblAvatarImagen.setBackground(EstiloInterfaz.AZUL);
+        lblAvatarImagen.setBorder(BorderFactory.createLineBorder(EstiloInterfaz.AZUL, 5));
+        Dimension tamañoImagen = new Dimension(200, 200);
+        lblAvatarImagen.setPreferredSize(tamañoImagen);
+        lblAvatarImagen.setMinimumSize(tamañoImagen);
+        lblAvatarImagen.setMaximumSize(tamañoImagen);
+        lblAvatarImagen.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(lblAvatarImagen);
+
+        panel.add(Box.createVerticalStrut(14));
+        JButton btnVerCatalogo = EstiloInterfaz.botonRedondeado("Ver catálogo", EstiloInterfaz.NEGRO, 170, 42);
+        btnVerCatalogo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btnVerCatalogo.addActionListener(evt -> elegirAvatar());
+        panel.add(btnVerCatalogo);
+
+        panel.add(Box.createVerticalStrut(18));
+        JLabel lblIngresa = EstiloInterfaz.etiqueta("Ingresa tu nombre de usuario", 14, false);
+        lblIngresa.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(lblIngresa);
+
+        panel.add(Box.createVerticalStrut(8));
+        txtUsername = new JTextField(14);
+        txtUsername.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
+        txtUsername.setBackground(java.awt.Color.WHITE);
+        txtUsername.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+        Dimension tamañoCampo = new Dimension(220, 38);
+        txtUsername.setPreferredSize(tamañoCampo);
+        txtUsername.setMaximumSize(tamañoCampo);
+        txtUsername.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(txtUsername);
+
+        panel.add(Box.createVerticalGlue());
+
+        JButton btnGuardar = EstiloInterfaz.botonRedondeado("Guardar y salir", EstiloInterfaz.VERDE, 175, 46);
+        btnGuardar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btnGuardar.addActionListener(evt -> guardarPerfil());
+        panel.add(btnGuardar);
+
+        panel.add(Box.createVerticalStrut(10));
+        lblMensaje = EstiloInterfaz.etiqueta(" ", 12, false);
+        lblMensaje.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(lblMensaje);
+
+        return panel;
+    }
+
+    private JPanel crearPanelColores() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(EstiloInterfaz.AZUL);
+        panel.setPreferredSize(new Dimension(360, 400));
+        panel.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+
+        JLabel tituloColores = EstiloInterfaz.etiqueta("Configuración de colores", 20, false);
+        panel.add(tituloColores, BorderLayout.NORTH);
+
+        //panel de la derecha con los colores
+        pnlColoresJuego = new JPanel(new GridLayout(4, 1, 0, 10));
+        pnlColoresJuego.setBackground(EstiloInterfaz.AZUL);
+        pnlColoresJuego.setBorder(BorderFactory.createEmptyBorder(14, 0, 14, 0));
+        panel.add(pnlColoresJuego, BorderLayout.CENTER);
+
+        JPanel pie = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        pie.setOpaque(false);
+        btnCambiarColores = EstiloInterfaz.botonRedondeado(
+                "Cambiar colores", java.awt.Color.WHITE, EstiloInterfaz.AZUL, 200, 44);
+        btnCambiarColores.addActionListener(evt -> {
+            if (controlador != null) {
+                controlador.abrirConfigColores();
+            }
+        });
+        pie.add(btnCambiarColores);
+        panel.add(pie, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
 
     public void guardarPerfil() {
         if (controlador == null) {
             return;
         }
-        if (controlador.guardarPerfil(txtUsername.getText(), controlador.getIdAvataSeleccionado())) {
+        if (controlador.guardarPerfil(txtUsername.getText(), 
+                controlador.getIdAvataSeleccionado())) {
             mostrarMensaje("Perfil guardado correctamente.");
+            this.dispose();
         } else {
-            mostrarMensaje("Datos invalidos: de 3 a 16 caracteres, empieza con letra y solo letras, numeros o _.");
+            mostrarMensaje("El nombre debe tener de 3 a 16 caracteres");
         }
     }
 
@@ -113,20 +213,26 @@ public class frmConfiguracionDatosJugador extends javax.swing.JFrame implements 
         }
         txtUsername.setText(perfil.getUsername());
         AvatarElegido = perfil.getAvatar();
-        lblAvatar.setText("Avatar: " + (AvatarElegido == null ? "-" : AvatarElegido.getNombreAvatar()));
+        lblAvatarImagen.setIcon(AvatarElegido == null
+                ? null : EstiloInterfaz.iconoEscalado(AvatarElegido.getUrlAvatar(), 190));
     }
 
     public void cargarColores(ColoresJuego coloresJuego) {
-        pnlVistaPreviaColores.removeAll();
+        pnlColoresJuego.removeAll();
         if (coloresJuego != null) {
+            int jugador = 1;
             for (Color color : coloresJuego.getColores()) {
-                javax.swing.JPanel celda = new javax.swing.JPanel();
-                celda.setBackground(new java.awt.Color(Integer.parseInt(color.getCodHex(), 16)));
-                pnlVistaPreviaColores.add(celda);
+                JPanel fila = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+                fila.setOpaque(false);
+                fila.add(EstiloInterfaz.cuadradoColor(
+                        new java.awt.Color(Integer.parseInt(color.getCodHex(), 16)), 60, false));
+                fila.add(EstiloInterfaz.etiqueta("Jugador " + jugador, 20, false));
+                pnlColoresJuego.add(fila);
+                jugador++;
             }
         }
-        pnlVistaPreviaColores.revalidate();
-        pnlVistaPreviaColores.repaint();
+        pnlColoresJuego.revalidate();
+        pnlColoresJuego.repaint();
     }
 
     @Override

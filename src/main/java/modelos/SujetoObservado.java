@@ -38,6 +38,7 @@ public abstract class SujetoObservado implements ISujetoObservado {
     public void notificarObservadores() {
         // copia para evitar errores si un observador
         // se da de baja mientras se recorre la lista
+        //lo cual podria ser raro
         for (IObservador obs : new ArrayList<>(observadores)) {
             obs.actualizar();
         }

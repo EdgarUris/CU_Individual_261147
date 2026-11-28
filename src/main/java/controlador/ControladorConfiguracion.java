@@ -21,7 +21,8 @@ public class ControladorConfiguracion {
 
     private final FachadaConfiguracion fachada;
     private int idAvataSeleccionado;
-
+    
+    //frames que puede abrir
     private frmConfiguracionDatosJugador vistaJugador;
     private frmConfigColores vistaColores;
     private frmCatalogoAvatares vistaCatalogo;
@@ -30,9 +31,11 @@ public class ControladorConfiguracion {
         this(new FachadaConfiguracion());
     }
 
+    //el constructor tiene una fachada
     public ControladorConfiguracion(FachadaConfiguracion fachada) {
         this.fachada = fachada;
         Avatar actual = fachada.obtenerAvatarPerfil();
+        //si no hay un avatar seleccionado, se asigna el avatar por defecto con id 0
         this.idAvataSeleccionado = actual == null ? 0 : actual.getIdAvatar();
     }
 
@@ -40,6 +43,7 @@ public class ControladorConfiguracion {
         return fachada;
     }
 
+    //obtiene las vistas y las agrega o elimina
     public void agregarObservador(IObservador observador) {
         fachada.obtenerPerfilJugador().agregarObservador(observador);
         fachada.obtenerColoresJuego().agregarObservador(observador);
@@ -50,6 +54,7 @@ public class ControladorConfiguracion {
         fachada.obtenerColoresJuego().eliminarObservador(observador);
     }
 
+    //abre el catalogo de avatares
     public void verCatalogoAvatares() {
         if (vistaCatalogo == null) {
             vistaCatalogo = new frmCatalogoAvatares(this);
@@ -57,7 +62,7 @@ public class ControladorConfiguracion {
         vistaCatalogo.setVisible(true);
     }
 
-    //persistir paleta
+    //"persistir" paleta
     public void guardarColoresJuego() {
         fachada.obtenerColoresJuego().notificarObservadores();
     }
@@ -78,7 +83,7 @@ public class ControladorConfiguracion {
 
     public void seleccionarAvatar(int idAvatar) {
         this.idAvataSeleccionado = idAvatar;
-        fachada.setAvatar(idAvatar); // el modelo notifica a los observadores
+        fachada.setAvatar(idAvatar); // al actualizarse el modelo notifica a los observadores
     }
 
     public void cambiarColores(int id, Color nuevoColor) {
@@ -97,6 +102,7 @@ public class ControladorConfiguracion {
         return fachada.obtenerAvatarPerfil();
     }
 
+    
     public void actualizarImagen(Avatar a) {
         if (a == null) {
             return;

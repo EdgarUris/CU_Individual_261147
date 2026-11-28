@@ -50,6 +50,7 @@ public class ColoresJuego extends SujetoObservado {
             }
         }
         colores.set(pos, nuevo);
+        //notificacion de observadores
         notificarObservadores();
         return true;
     }

@@ -1,25 +1,33 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package vistas;
 
 import controlador.ControladorConfiguracion;
 import entidades.Avatar;
 import interfaces.IObservador;
-import java.net.URL;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.util.List;
-import javax.swing.ImageIcon;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 /**
  * Vista del catalogo de avatares. Implementa IObservador: cuando el perfil
  * cambia de avatar, actualizar() refresca la imagen mostrada.
+ * Diseno basado en el storyboard.
  *
  * @author Edgar Urias
  */
 public class frmCatalogoAvatares extends javax.swing.JFrame implements IObservador {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(frmCatalogoAvatares.class.getName());
 
     private final javax.swing.JLabel lblImagen = new javax.swing.JLabel();
@@ -37,24 +45,94 @@ public class frmCatalogoAvatares extends javax.swing.JFrame implements IObservad
     public frmCatalogoAvatares(ControladorConfiguracion controlador) {
         this.controlador = controlador;
         initComponents();
-
-        lblImagen.setHorizontalAlignment(SwingConstants.CENTER);
-        jPanel1.setLayout(new java.awt.BorderLayout());
-        jPanel1.add(lblImagen, java.awt.BorderLayout.CENTER);
-        btnSeleccionarAvatar.addActionListener(evt -> {
-            if (avatares != null && !avatares.isEmpty()) {
-                seleccionarAvatar(avatares.get(indiceActual));
-            }
-        });
+        construirInterfaz();
 
         if (controlador != null) {
             controlador.agregarObservador(this);
             mostrarAvatares(controlador.obtenerCatalogoAvatares());
             cargarAvatar(controlador.obtenerAvatar());
         }
+
+        setSize(900, 650);
+        setLocationRelativeTo(null);
     }
 
-    /* ---------- Metodos del UML ---------- */
+    //crear la interfaz
+    private void construirInterfaz() {
+        java.awt.Container raiz = getContentPane();
+        raiz.removeAll();
+        raiz.setLayout(new BorderLayout());
+
+        JPanel fondo = EstiloInterfaz.panelConFondo();
+        raiz.add(fondo, BorderLayout.CENTER);
+
+        JPanel cabecera = new JPanel(new BorderLayout());
+        cabecera.setBackground(EstiloInterfaz.AZUL);
+        cabecera.setPreferredSize(new Dimension(0, 110));
+        JLabel titulo = EstiloInterfaz.titulo("Catalogo de avatares", 46);
+        titulo.setBorder(BorderFactory.createEmptyBorder(0, 28, 0, 0));
+        cabecera.add(titulo, BorderLayout.CENTER);
+        fondo.add(cabecera, BorderLayout.NORTH);
+
+        JPanel centro = new JPanel(new GridBagLayout());
+        centro.setOpaque(false);
+        centro.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.anchor = GridBagConstraints.CENTER;
+
+        JButton btnAnterior = EstiloInterfaz.botonRedondeado("<<", EstiloInterfaz.AZUL_CLARO, 110, 110);
+        btnAnterior.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
+        btnAnterior.addActionListener(this::btnAnteriorAvatarActionPerformed);
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.insets = new Insets(0, 25, 0, 25);
+        centro.add(btnAnterior, gbc);
+
+        jPanel1.removeAll();
+        jPanel1.setLayout(new BorderLayout());
+        jPanel1.setBackground(EstiloInterfaz.AZUL);
+        jPanel1.setBorder(BorderFactory.createLineBorder(EstiloInterfaz.AZUL, 5));
+        jPanel1.setPreferredSize(new Dimension(240, 240));
+        Dimension tamañoImagen = new Dimension(230, 230);
+        lblImagen.setPreferredSize(tamañoImagen);
+        lblImagen.setMinimumSize(tamañoImagen);
+        lblImagen.setMaximumSize(tamañoImagen);
+        lblImagen.setHorizontalAlignment(SwingConstants.CENTER);
+        lblImagen.setVerticalAlignment(SwingConstants.CENTER);
+        jPanel1.add(lblImagen, BorderLayout.CENTER);
+        gbc.gridx = 1;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        centro.add(jPanel1, gbc);
+
+        JButton btnSiguiente = EstiloInterfaz.botonRedondeado(">>", EstiloInterfaz.AZUL_CLARO, 110, 110);
+        btnSiguiente.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
+        btnSiguiente.addActionListener(this::btnSiguienteAvatarActionPerformed);
+        gbc.gridx = 2;
+        gbc.insets = new Insets(0, 25, 0, 25);
+        centro.add(btnSiguiente, gbc);
+
+        jLabel1.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 20));
+        jLabel1.setForeground(java.awt.Color.WHITE);
+        jLabel1.setHorizontalAlignment(SwingConstants.CENTER);
+        gbc.gridx = 1;
+        gbc.gridy = 1;
+        gbc.insets = new Insets(20, 0, 0, 0);
+        centro.add(jLabel1, gbc);
+
+        JButton btnSeleccionar = EstiloInterfaz.botonRedondeado(
+                "Seleccionar avatar", EstiloInterfaz.VERDE, 180, 48);
+        btnSeleccionar.addActionListener(evt -> {
+            if (avatares != null && !avatares.isEmpty()) {
+                seleccionarAvatar(avatares.get(indiceActual));
+            }
+        });
+        gbc.gridy = 2;
+        gbc.insets = new Insets(18, 0, 0, 0);
+        centro.add(btnSeleccionar, gbc);
+
+        fondo.add(centro, BorderLayout.CENTER);
+    }
+
 
     public void mostrarAvatares(List<Avatar> avatares) {
         this.avatares = avatares;
@@ -69,7 +147,7 @@ public class frmCatalogoAvatares extends javax.swing.JFrame implements IObservad
             return;
         }
         controlador.actualizarImagen(avatar); // notifica a todos los observadores
-        mostrarMensaje("Avatar seleccionado: " + avatar.getNombreAvatar());
+        dispose(); // igual que el frame de colores al guardar
     }
 
     public void mostrarMensaje(String mensaje) {
@@ -96,8 +174,6 @@ public class frmCatalogoAvatares extends javax.swing.JFrame implements IObservad
         }
     }
 
-    /* ---------- Auxiliares ---------- */
-
     private void cargarAvatar(Avatar avatar) {
         if (avatar == null) {
             return;
@@ -115,14 +191,9 @@ public class frmCatalogoAvatares extends javax.swing.JFrame implements IObservad
 
     private void mostrarAvatar(Avatar avatar) {
         jLabel1.setText(avatar.getNombreAvatar() == null ? "" : avatar.getNombreAvatar());
-        lblImagen.setIcon(null);
-        lblImagen.setText("");
-        try {
-            URL url = java.net.URI.create(avatar.getUrlAvatar()).toURL();
-            lblImagen.setIcon(new ImageIcon(url));
-        } catch (Exception e) {
-            lblImagen.setText("Sin imagen");
-        }
+        javax.swing.ImageIcon icono = EstiloInterfaz.iconoEscalado(avatar.getUrlAvatar(), 230);
+        lblImagen.setIcon(icono);
+        lblImagen.setText(icono == null ? "Sin imagen" : "");
         jPanel1.revalidate();
         jPanel1.repaint();
     }

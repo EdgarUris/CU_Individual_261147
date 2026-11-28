@@ -19,10 +19,14 @@ public class CatalogoAvatares {
         this.avatares = new ArrayList<>();
         //crear los avatares del catalogo
         Avatar basico = new Avatar(1, String.valueOf(getClass().getResource("/images/sinAvatar.png")), "Por defecto");
-        Avatar gato = new Avatar(2, String.valueOf(getClass().getResource("/images/gato_burlon.png")), "Gato lengua");
-
+        Avatar gato = new Avatar(2, String.valueOf(getClass().getResource("/images/gato_burlon.png")), "Gato Burlón");
+        Avatar perro = new Avatar(3, String.valueOf(getClass().getResource("/images/perroBombilla.png")), "Perro Brillante");
+        Avatar nutria = new Avatar(4, String.valueOf(getClass().getResource("/images/nutriaTiburon.png")), "Nutria Cosplayer");
+        
         avatares.add(basico);
         avatares.add(gato);
+        avatares.add(perro);
+        avatares.add(nutria);
         // agregar avatares aqui
     }
 

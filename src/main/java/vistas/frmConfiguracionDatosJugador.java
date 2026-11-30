@@ -155,7 +155,7 @@ public class frmConfiguracionDatosJugador extends javax.swing.JFrame implements 
 
         JButton btnGuardar = EstiloInterfaz.botonRedondeado("Guardar y salir", EstiloInterfaz.VERDE, 175, 46);
         btnGuardar.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btnGuardar.addActionListener(evt -> guardarPerfil());
+        btnGuardar.addActionListener(evt -> this.dispose());
         panel.add(btnGuardar);
 
         panel.add(Box.createVerticalStrut(10));

@@ -54,4 +54,27 @@ public class ColoresJuego extends SujetoObservado {
         notificarObservadores();
         return true;
     }
+
+    /** Reemplaza toda la paleta, usada al cargar la configuracion guardada. */
+    public boolean reemplazarColores(List<Color> nuevos) {
+        if (nuevos == null || nuevos.size() != colores.size()) {
+            return false;
+        }
+        for (Color color : nuevos) {
+            if (color == null) {
+                return false;
+            }
+        }
+        for (int i = 0; i < nuevos.size(); i++) {
+            for (int j = i + 1; j < nuevos.size(); j++) {
+                if (nuevos.get(i).getIdColor() == nuevos.get(j).getIdColor()) {
+                    return false;
+                }
+            }
+        }
+        colores.clear();
+        colores.addAll(nuevos);
+        notificarObservadores();
+        return true;
+    }
 }

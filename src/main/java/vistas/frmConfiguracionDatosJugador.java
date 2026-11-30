@@ -102,7 +102,7 @@ public class frmConfiguracionDatosJugador extends javax.swing.JFrame implements 
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
-        panel.setPreferredSize(new Dimension(300, 420));
+        panel.setPreferredSize(new Dimension(380, 420));
 
         lblAvatarImagen = new JLabel();
         lblAvatarImagen.setHorizontalAlignment(SwingConstants.CENTER);
@@ -132,11 +132,24 @@ public class frmConfiguracionDatosJugador extends javax.swing.JFrame implements 
         txtUsername.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
         txtUsername.setBackground(java.awt.Color.WHITE);
         txtUsername.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
-        Dimension tamañoCampo = new Dimension(220, 38);
+        Dimension tamañoCampo = new Dimension(200, 38);
         txtUsername.setPreferredSize(tamañoCampo);
         txtUsername.setMaximumSize(tamañoCampo);
         txtUsername.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panel.add(txtUsername);
+
+        //Boton junto al campo para guardar el nombre sin cerrar el frame
+        JButton btnGuardarNombre = EstiloInterfaz.botonRedondeado(
+                "Guardar nombre", EstiloInterfaz.AZUL_CLARO, 130, 38);
+        btnGuardarNombre.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
+        btnGuardarNombre.addActionListener(evt -> guardarNombreUsuario());
+
+        JPanel filaNombre = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        filaNombre.setOpaque(false);
+        filaNombre.setAlignmentX(Component.LEFT_ALIGNMENT);
+        filaNombre.add(txtUsername);
+        filaNombre.add(Box.createHorizontalStrut(8));
+        filaNombre.add(btnGuardarNombre);
+        panel.add(filaNombre);
 
         panel.add(Box.createVerticalGlue());
 
@@ -188,12 +201,23 @@ public class frmConfiguracionDatosJugador extends javax.swing.JFrame implements 
         if (controlador == null) {
             return;
         }
-        if (controlador.guardarPerfil(txtUsername.getText(), 
-                controlador.getIdAvataSeleccionado())) {
+        if (controlador.guardarPerfil(txtUsername.getText(), controlador.getIdAvataSeleccionado())) {
             mostrarMensaje("Perfil guardado correctamente.");
             this.dispose();
         } else {
             mostrarMensaje("El nombre debe tener de 3 a 16 caracteres");
+        }
+    }
+
+    //guarda username en el archivo
+    public void guardarNombreUsuario() {
+        if (controlador == null) {
+            return;
+        }
+        if (controlador.guardarNombre(txtUsername.getText())) {
+            mostrarMensaje("Nombre guardado.");
+        } else {
+            mostrarMensaje("El nombre debe tener de 3 a 15 caracteres (letras y numeros)");
         }
     }
 
@@ -211,7 +235,11 @@ public class frmConfiguracionDatosJugador extends javax.swing.JFrame implements 
         if (perfil == null) {
             return;
         }
-        txtUsername.setText(perfil.getUsername());
+        //No sobrescribe lo que el usuario esta escribiendo si aun no lo guarda
+        if (!txtUsername.isFocusOwner()
+                && !txtUsername.getText().equals(perfil.getUsername())) {
+            txtUsername.setText(perfil.getUsername());
+        }
         AvatarElegido = perfil.getAvatar();
         lblAvatarImagen.setIcon(AvatarElegido == null
                 ? null : EstiloInterfaz.iconoEscalado(AvatarElegido.getUrlAvatar(), 190));

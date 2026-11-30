@@ -34,6 +34,7 @@ public class ControladorConfiguracion {
     //el constructor tiene una fachada
     public ControladorConfiguracion(FachadaConfiguracion fachada) {
         this.fachada = fachada;
+        fachada.cargarConfiguracion(); // recupera los 2 archivos locales al iniciar
         Avatar actual = fachada.obtenerAvatarPerfil();
         //si no hay un avatar seleccionado, se asigna el avatar por defecto con id 0
         this.idAvataSeleccionado = actual == null ? 0 : actual.getIdAvatar();
@@ -62,8 +63,9 @@ public class ControladorConfiguracion {
         vistaCatalogo.setVisible(true);
     }
 
-    //"persistir" paleta
+    //persiste la paleta en datos/colores.properties y refresca las vistas
     public void guardarColoresJuego() {
+        fachada.persistirColoresJuego();
         fachada.obtenerColoresJuego().notificarObservadores();
     }
 
@@ -117,7 +119,19 @@ public class ControladorConfiguracion {
         if (avatarValido) {
             this.idAvataSeleccionado = idAvatar;
         }
+        if (usuarioValido && avatarValido) {
+            fachada.persistirPerfil(); // datos/perfil.properties
+        }
         return usuarioValido && avatarValido;
+    }
+
+    /** Guarda el nombre en el modelo y en datos/perfil.properties sin cerrar vistas. */
+    public boolean guardarNombre(String usuario) {
+        boolean valido = fachada.setUsername(usuario);
+        if (valido) {
+            fachada.persistirPerfil();
+        }
+        return valido;
     }
 
     public PerfilJugador getPerfil() {

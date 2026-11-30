@@ -10,6 +10,9 @@ import entidades.Color;
 import java.util.List;
 import modelos.ColoresJuego;
 import modelos.PerfilJugador;
+import persistencia.RepositorioColores;
+import persistencia.RepositorioPerfil;
+import persistencia.RepositorioPerfil.DatosPerfil;
 
 /**
  *
@@ -21,17 +24,28 @@ public class FachadaConfiguracion {
     private final PerfilJugador perfil;
     private final ColoresJuego coloresJuego;
     private final CatalogoColores catalogoCo;
+    private final RepositorioPerfil repositorioPerfil;
+    private final RepositorioColores repositorioColores;
 
     public FachadaConfiguracion() {
-        this(new CatalogoAvatares(), new CatalogoColores(), new ColoresJuego());
+        this(new CatalogoAvatares(), new CatalogoColores(), new ColoresJuego(),
+                new RepositorioPerfil(), new RepositorioColores());
     }
 
     //inyección de dependencias solo para pruebas, quizás cambie luego
     public FachadaConfiguracion(CatalogoAvatares catalogoAv, CatalogoColores catalogoCo, ColoresJuego coloresJuego) {
+        this(catalogoAv, catalogoCo, coloresJuego, new RepositorioPerfil(), new RepositorioColores());
+    }
+
+    public FachadaConfiguracion(CatalogoAvatares catalogoAv, CatalogoColores catalogoCo,
+            ColoresJuego coloresJuego, RepositorioPerfil repositorioPerfil,
+            RepositorioColores repositorioColores) {
         this.catalogoAv = catalogoAv;
         this.catalogoCo = catalogoCo;
         this.coloresJuego = coloresJuego;
         this.perfil = new PerfilJugador(catalogoAv);
+        this.repositorioPerfil = repositorioPerfil;
+        this.repositorioColores = repositorioColores;
     }
 
     public PerfilJugador obtenerPerfilJugador() {
@@ -46,7 +60,37 @@ public class FachadaConfiguracion {
     public void guardarPerfil(String usuario, int idAvatar) {
         if (setUsername(usuario)) {
             setAvatar(idAvatar);
+            persistirPerfil();
         }
+    }
+
+    public boolean persistirPerfil() {
+        Avatar avatar = perfil.getAvatar();
+        return repositorioPerfil.guardar(perfil.getUsername(), avatar == null ? 0 : avatar.getIdAvatar());
+    }
+
+    public boolean persistirColoresJuego() {
+        return repositorioColores.guardar(coloresJuego.getColores());
+    }
+
+    //cargar datos desde los archivos
+    public boolean cargarConfiguracion() {
+        boolean cargoAlgo = false;
+
+        DatosPerfil datos = repositorioPerfil.cargar();
+        if (datos != null) {
+            if (datos.username() != null && !datos.username().isEmpty()) {
+                perfil.setUsername(datos.username());
+            }
+            perfil.setAvatar(datos.idAvatar());
+            cargoAlgo = true;
+        }
+
+        List<Color> coloresGuardados = repositorioColores.cargar();
+        if (coloresGuardados != null && coloresJuego.reemplazarColores(coloresGuardados)) {
+            cargoAlgo = true;
+        }
+        return cargoAlgo;
     }
 
     //aplicar el avatar

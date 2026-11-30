@@ -22,7 +22,6 @@ import javax.swing.JPanel;
 
 /**
  * componentes que comparten los frames como el fondo, cabeceras y botones
- * hacer UIs bonitas no es lo mio, pero aqui está
  *
  * @author Edgar Urias
  */
@@ -45,7 +44,7 @@ public final class EstiloInterfaz {
         return url == null ? null : new ImageIcon(url).getImage();
     }
 
-    /** Panel que dibuja el fondo morado de resources estirado a todo el area. */
+    //para dibujar el fondo
     public static JPanel panelConFondo() {
         JPanel panel = new JPanel(new BorderLayout()) {
             @Override
@@ -74,7 +73,7 @@ public final class EstiloInterfaz {
         return etiqueta;
     }
 
-    /** Boton redondeado */
+    //boton
     public static JButton botonRedondeado(String texto, Color fondo, int ancho, int alto) {
         return botonRedondeado(texto, fondo, Color.WHITE, ancho, alto);
     }
@@ -102,7 +101,7 @@ public final class EstiloInterfaz {
         return boton;
     }
 
-    /** Cuadrado de color solido para las filas de jugador y el catalogo. */
+    //cuadrados
     public static JButton cuadradoColor(Color color, int lado, boolean seleccionado) {
         JButton boton = new JButton();
         boton.setBackground(color);
@@ -119,7 +118,7 @@ public final class EstiloInterfaz {
         return boton;
     }
 
-    /** Escala una imagen para que quede dentro del panel */
+    //escalar una imagen
     public static ImageIcon iconoEscalado(String urlImagen, int lado) {
         if (urlImagen == null) {
             return null;
